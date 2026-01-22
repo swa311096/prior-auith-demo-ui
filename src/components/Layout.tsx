@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { 
   LayoutDashboard, 
   FileText, 
@@ -13,9 +13,11 @@ import {
   RefreshCw,
   CheckSquare,
   Activity,
-  Clock
+  Clock,
+  LogOut
 } from 'lucide-react'
 import { useState } from 'react'
+import { useAuth } from '../contexts/AuthContext'
 
 interface LayoutProps {
   children: React.ReactNode
@@ -23,7 +25,23 @@ interface LayoutProps {
 
 export default function Layout({ children }: LayoutProps) {
   const location = useLocation()
+  const navigate = useNavigate()
+  const { user, logout } = useAuth()
   const [sidebarOpen, setSidebarOpen] = useState(true)
+
+  const handleLogout = () => {
+    logout()
+    navigate('/login')
+  }
+
+  const getUserInitials = (name: string) => {
+    return name
+      .split(' ')
+      .map(n => n[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2)
+  }
 
   const navigation = [
     { name: 'Dashboard', href: '/', icon: LayoutDashboard },
@@ -65,12 +83,21 @@ export default function Layout({ children }: LayoutProps) {
             <div className="flex items-center">
               <div className="flex items-center space-x-4">
                 <div className="text-sm text-gray-600">
-                  <div className="font-medium">Demo User</div>
-                  <div className="text-xs text-gray-500">Admin</div>
+                  <div className="font-medium">{user?.name || 'User'}</div>
+                  <div className="text-xs text-gray-500">{user?.email || 'Admin'}</div>
                 </div>
                 <div className="h-10 w-10 rounded-full bg-primary-100 flex items-center justify-center">
-                  <span className="text-primary-600 font-semibold">DU</span>
+                  <span className="text-primary-600 font-semibold">
+                    {user ? getUserInitials(user.name) : 'U'}
+                  </span>
                 </div>
+                <button
+                  onClick={handleLogout}
+                  className="p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 transition-colors"
+                  title="Logout"
+                >
+                  <LogOut className="h-5 w-5" />
+                </button>
               </div>
             </div>
           </div>
