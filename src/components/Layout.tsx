@@ -11,7 +11,6 @@ import {
   Phone,
   AlertCircle,
   RefreshCw,
-  CheckSquare,
   Activity,
   Clock,
   LogOut
